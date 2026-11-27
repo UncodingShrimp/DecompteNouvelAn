@@ -97,18 +97,6 @@ body::before {
   box-shadow: 0 0 0 1.5rem rgba(255, 118, 94, 0.025), 0 0 0 3rem rgba(255, 118, 94, 0.02);
 }
 
-.eyebrow {
-  position: relative;
-  z-index: 1;
-  margin: 0 0 1.2rem;
-  color: var(--blue);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  line-height: 1.6;
-  text-transform: uppercase;
-}
-
 .label {
   position: relative;
   z-index: 1;
@@ -205,29 +193,6 @@ body::before {
   font-weight: 600;
   letter-spacing: -0.08em;
   line-height: 1;
-}
-
-.subtitle {
-  position: relative;
-  z-index: 1;
-  margin: 1.5rem 0 0;
-  color: var(--muted);
-  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
-}
-
-.celebration-mark {
-  position: relative;
-  z-index: 1;
-  width: 3.5rem;
-  height: 3.5rem;
-  display: grid;
-  place-items: center;
-  margin: 2rem auto 0;
-  border-radius: 50%;
-  background: #fff0ec;
-  color: var(--coral);
-  font-size: 1.6rem;
-  animation: mark-pop 500ms 250ms both, mark-pulse 2.4s 800ms ease-in-out infinite;
 }
 
 canvas {
@@ -337,26 +302,6 @@ footer a:hover {
   }
 }
 
-@keyframes mark-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.65) rotate(-20deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0);
-  }
-}
-
-@keyframes mark-pulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(255, 118, 94, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 0 0.75rem rgba(255, 118, 94, 0);
-  }
-}
-
 @media (max-width: 600px) {
   #root {
     padding: 1.5rem 0.8rem;
@@ -365,11 +310,6 @@ footer a:hover {
   .container {
     padding: 3rem 1rem;
     border-radius: 1rem;
-  }
-
-  .eyebrow {
-    font-size: 0.62rem;
-    letter-spacing: 0.15em;
   }
 
   .countdown-items {

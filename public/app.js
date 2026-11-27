@@ -32,10 +32,7 @@ function renderState(time) {
       document.title = `Bonne année ${time.currentYear} !`;
       root.innerHTML = `
         <main class="container celebration">
-          <p class="eyebrow">Une nouvelle page s'ouvre</p>
           <h1 class="new-year-message">Bonne année <span>${time.currentYear}</span> !</h1>
-          <p class="subtitle">Que cette année vous apporte de beaux moments !</p>
-          <div class="celebration-mark" aria-hidden="true">✦</div>
         </main>
       `;
     } else {
@@ -94,80 +91,119 @@ function renderState(time) {
   document.getElementById('seconds-display').textContent = values[3];
 }
 
-function startFireworks() {
+function startConfetti() {
   const canvas = document.getElementById('fireworks');
   const ctx = canvas.getContext('2d');
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
-  const particles = [];
-  let animationRunning = false;
+  const colors = ['#324fe1', '#ff765e', '#ffd166', '#54c5b2', '#e84a5f', '#ffffff'];
+  const confetti = [];
+  const iconPaths = ['/cqlj.ico', '/moyenneexpress.ico'];
+  const iconImages = iconPaths.map((path) => {
+    const image = new Image();
+    image.src = path;
+    return image;
+  });
 
-  class Particle {
-    constructor(x, y) {
-      this.x = x;
-      this.y = y;
-      this.vx = (Math.random() - 0.5) * 9;
-      this.vy = (Math.random() - 0.5) * 9;
-      this.gravity = 0.12;
-      this.alpha = 1;
-      this.decay = Math.random() * 0.015 + 0.008;
-      this.size = Math.random() * 2 + 1;
-      this.color = `hsl(${Math.random() * 45 + 35}, 90%, 70%)`;
+  class Confetti {
+    constructor(index = 0, initial = false) {
+      this.x = Math.random() * canvas.width;
+      this.y = initial ? -Math.random() * canvas.height : -20;
+      this.vx = (Math.random() - 0.5) * 3;
+      this.vy = Math.random() * 2 + 2;
+      this.gravity = 0.02 + Math.random() * 0.03;
+      this.width = Math.random() * 8 + 5;
+      this.height = Math.random() * 5 + 3;
+      this.iconSize = 18 + Math.random() * 10;
+      this.rotation = Math.random() * Math.PI * 2;
+      this.rotationSpeed = (Math.random() - 0.5) * 0.18;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+      if (index === 0) {
+        this.icon = iconImages[0];
+      } else if (index === 1) {
+        this.icon = iconImages[1];
+      } else if (Math.random() < 0.16) {
+        this.icon = iconImages[Math.floor(Math.random() * iconImages.length)];
+      } else {
+        this.icon = null;
+      }
+      this.opacity = 1;
+      this.life = 0;
+      this.maxLife = 360 + Math.random() * 180;
     }
 
     update() {
+      this.life += 1;
       this.x += this.vx;
       this.y += this.vy;
       this.vy += this.gravity;
-      this.alpha -= this.decay;
+      this.vx *= 0.995;
+      this.rotation += this.rotationSpeed;
+      if (this.life > this.maxLife - 60) {
+        this.opacity = Math.max(0, (this.maxLife - this.life) / 60);
+      }
     }
 
     draw() {
-      ctx.fillStyle = this.color;
-      ctx.globalAlpha = this.alpha;
-      ctx.fillRect(this.x, this.y, this.size, this.size);
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation);
+      ctx.globalAlpha = this.opacity;
+      if (this.icon && this.icon.complete && this.icon.naturalWidth > 0) {
+        ctx.drawImage(this.icon, -this.iconSize / 2, -this.iconSize / 2, this.iconSize, this.iconSize);
+      } else {
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+      }
+      ctx.restore();
     }
   }
 
-  const createBurst = (x, y) => {
-    for (let i = 0; i < 45; i++) {
-      particles.push(new Particle(x, y));
-    }
-    if (!animationRunning) {
-      animationRunning = true;
-      requestAnimationFrame(animate);
-    }
-  };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const initialConfettiCount = reduceMotion ? 20 : 60;
+  const spawnInterval = reduceMotion ? 10 : 4;
+  const spawnCount = reduceMotion ? 1 : 2;
+  let frameCount = 0;
 
-  for (let i = 0; i < 6; i++) {
-    setTimeout(() => {
-      createBurst(
-        Math.random() * canvas.width,
-        Math.random() * canvas.height * 0.55
-      );
-    }, i * 240);
+  for (let i = 0; i < initialConfettiCount; i++) {
+    confetti.push(new Confetti(i, true));
   }
 
   const animate = () => {
+    const now = new Date();
+    if (now.getMonth() !== 0 || now.getDate() !== 1) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    frameCount += 1;
+    if (frameCount % spawnInterval === 0) {
+      for (let i = 0; i < spawnCount; i++) {
+        confetti.push(new Confetti());
+      }
+    }
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    for (let i = particles.length - 1; i >= 0; i--) {
-      particles[i].update();
-      particles[i].draw();
-      if (particles[i].alpha <= 0) {
-        particles.splice(i, 1);
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      confetti[i].update();
+      confetti[i].draw();
+      if (confetti[i].life >= confetti[i].maxLife || confetti[i].y > canvas.height + 30) {
+        confetti.splice(i, 1);
       }
     }
 
     ctx.globalAlpha = 1;
-    if (particles.length > 0) {
-      requestAnimationFrame(animate);
-    } else {
-      animationRunning = false;
-    }
+    requestAnimationFrame(animate);
   };
 
+  animate();
 }
 
 let previousCelebrationYear = null;
@@ -177,7 +213,7 @@ function updateCountdown() {
   renderState(time);
 
   if (time.isNewYear && previousCelebrationYear !== time.currentYear) {
-    startFireworks();
+    startConfetti();
   }
   previousCelebrationYear = time.isNewYear ? time.currentYear : null;
 }
