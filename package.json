@@ -1,6 +1,6 @@
 {
   "name": "decompte-nouvel-an",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Un décompte du Nouvel An en temps réel",
   "main": "server.js",
   "scripts": {
